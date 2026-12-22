@@ -1,0 +1,10 @@
+# Notas personales: lo importante pasa al README
+diario.md
+
+# Claves y secretos, por si alguno acaba aquí por error
+id_ed25519*
+*.key
+.google_authenticator
+
+# Copias de seguridad de configuraciones
+*.bak
