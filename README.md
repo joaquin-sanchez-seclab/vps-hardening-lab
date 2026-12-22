@@ -1,6 +1,6 @@
 # vps-hardening-lab
 
-Endurecimiento de un Ubuntu Server 24.04 tipo VPS, automatizado con Bash y cloud-init, con principios de zero trust y un mapeo orientativo al ENS, ISO/IEC 27001 y NIS2.
+Endurecimiento de un Ubuntu Server 26.04 tipo VPS, automatizado con Bash y cloud-init, con principios de zero trust y un mapeo orientativo al ENS, ISO/IEC 27001 y NIS2.
 
 ## Resultado
 
@@ -17,12 +17,12 @@ Endurecimiento de un Ubuntu Server 24.04 tipo VPS, automatizado con Bash y cloud
 | --- | --- |
 | Anfitrión | Windows 11 Pro 26H2 (compilación 26300.10251) |
 | VirtualBox | 7.2.20 r175154 |
-| Ubuntu Server | 24.04.x LTS, ISO verificada con SHA256 |
+| Ubuntu Server | 26.04.x LTS, ISO verificada con SHA256 |
 | Cliente SSH | OpenSSH_for_Windows 9.5p2, LibreSSL 3.8.2 |
 
 ## Cómo reproducirlo
 
-1. Instala Ubuntu Server 24.04 en una máquina nueva.
+1. Instala Ubuntu Server 26.04 en una máquina nueva.
 2. Copia tu clave pública a ~/.ssh/authorized_keys.
 3. Ejecuta: sudo ./hardening.sh tu_usuario
 4. Reinicia y entra por el puerto 2244.
