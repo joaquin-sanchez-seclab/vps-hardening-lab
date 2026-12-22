@@ -6,8 +6,8 @@ Endurecimiento de un Ubuntu Server 26.04 tipo VPS, automatizado con Bash y cloud
 
 | Medida | Antes | Después |
 | --- | --- | --- |
-| Hardening index de Lynis | | |
-| Sugerencias de Lynis | | |
+| Hardening index de Lynis | (paso 2) | (paso 9) |
+| Sugerencias de Lynis | (paso 2) | (paso 9) |
 | Entrar por SSH con contraseña | Permitido | Rechazado |
 | Puertos abiertos | 22 | 2244, con cortafuegos y fail2ban |
 
