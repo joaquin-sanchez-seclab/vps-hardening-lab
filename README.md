@@ -30,8 +30,19 @@ Endurecimiento de un Ubuntu Server 26.04 tipo VPS, automatizado con Bash y cloud
 ## Qué hace, paso a paso
 
 ### 1. Instalación verificada
-Qué hice. Por qué. Cómo lo comprobé.
-![Huellas del servidor](evidencias/paso01-huellas.png)
+
+Ubuntu Server 26.04.1 LTS en una VM de VirtualBox 7.2, aislada del anfitrión: sin portapapeles compartido, sin arrastrar y soltar, sin carpetas compartidas, sin audio, sin USB y sin disquete. Red NAT con reenvío de puertos solo en `127.0.0.1` (2222 → 22 y 2223 → 2244), así que ningún otro equipo de mi red puede llegar a la VM. La administro con una cuenta nominal (`jsanchez`) que solo está en el grupo `sudo`.
+
+Por qué la 26.04: es la LTS más reciente, con soporte hasta 2031, y trae piezas de seguridad modernas con las que trabajo en el proyecto: sudo-rs (sudo en Rust), coreutils en Rust, /tmp en RAM, OpenSSH 10.2 con penalizaciones por origen y hora autenticada con NTS.
+
+Cómo lo comprobé:
+
+- El hash SHA256 de la ISO coincide con el publicado por Ubuntu (`Get-FileHash` → `True`).
+- En la primera conexión SSH, la huella ED25519 que mostró mi PC coincide con la del servidor (`ssh-keygen -lf`). Así descarto que haya alguien en medio.
+
+![Hash de la ISO verificado](evidencias/paso01-hash-true.png)
+
+![Huella ED25519 comparada en el PC y en el servidor](evidencias/paso01-huellas.png)
 
 ### 2. Medición inicial con Lynis
 ### 3. SSH solo con clave
