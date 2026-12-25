@@ -1,5 +1,17 @@
 # Decisiones de seguridad
 
+## Cuenta nominal en lugar de genérica (paso 1)
+- Qué: usuario personal jsanchez, solo en el grupo sudo; borrado el usuario del instalador.
+- Riesgo que mitiga: acciones sin dueño claro en los registros, y grupos con privilegios innecesarios.
+- Cómo se comprueba: groups jsanchez → jsanchez : jsanchez sudo
+- Contrapartida: ninguna. En un equipo con varios administradores, una cuenta por persona.
+
+## Sin audio, USB ni disquete en la VM (paso 1)
+- Qué: dispositivos desactivados en la configuración de VirtualBox; ratón PS/2 para poder quitar el USB.
+- Riesgo que mitiga: menos código del hipervisor expuesto a la VM (mínima funcionalidad).
+- Cómo se comprueba: en los Detalles de VirtualBox, Audio y USB salen Inhabilitado.
+- Contrapartida: ninguna; un servidor no los usa.
+
 ## Contraseñas fuera de SSH (paso 3)
 - Qué: PasswordAuthentication no y KbdInteractiveAuthentication no en /etc/ssh/sshd_config.d/01-hardening.conf
 - Riesgo que mitiga: fuerza bruta y contraseñas robadas o reutilizadas.
@@ -24,14 +36,8 @@
 - Cómo se comprueba: passwd rechaza abc123 con "shorter than 12 characters".
 - Contrapartida: no obligo a usar símbolos ni mayúsculas. El NIST recomienda longitud antes que complejidad, porque esas reglas llevan a contraseñas como Password1!.
 
-## Cuenta nominal en lugar de genérica (paso 1)
-- Qué: usuario personal jsanchez, solo en el grupo sudo; borrado el usuario del instalador.
-- Riesgo que mitiga: acciones sin dueño claro en los registros, y grupos con privilegios innecesarios.
-- Cómo se comprueba: groups jsanchez → jsanchez : jsanchez sudo
-- Contrapartida: ninguna. En un equipo con varios administradores, una cuenta por persona.
-
-## Sin audio, USB ni disquete en la VM (paso 1)
-- Qué: dispositivos desactivados en la configuración de VirtualBox; ratón PS/2 para poder quitar el USB.
-- Riesgo que mitiga: menos código del hipervisor expuesto a la VM (mínima funcionalidad).
-- Cómo se comprueba: en los Detalles de VirtualBox, Audio y USB salen Inhabilitado.
-- Contrapartida: ninguna; un servidor no los usa.
+## umask 027 para todo el sistema (paso 4)
+- Qué: UMASK 027 añadida a /etc/login.defs (la 26.04 no la trae); la aplica pam_umask.
+- Riesgo que mitiga: que cualquier usuario del sistema pueda leer los ficheros nuevos de otro.
+- Cómo se comprueba: umask en una sesión nueva → 0007; un fichero nuevo sale -rw-rw----.
+- Contrapartida: si alguna vez hay que compartir ficheros entre usuarios, habrá que dar los permisos a mano con chmod o con un grupo común.

@@ -81,6 +81,24 @@ Cómo lo comprobé:
 ![pwquality rechaza una contraseña corta](evidencias/paso03-pwquality.png)
 
 ### 4. umask y permisos
+
+La 26.04 no define `UMASK` en `/etc/login.defs`, así que el sistema usaba el valor por defecto: los ficheros nuevos eran legibles por cualquier usuario (umask efectiva `0002`). Añadí `UMASK 027`, que aplica el módulo `pam_umask` al iniciar sesión. Con el grupo privado de Ubuntu queda en `0007`: los ficheros nacen con `-rw-rw----` y las carpetas con `drwxrwx---`, sin ningún permiso para otros.
+
+Revisé los permisos de lo que ya existía:
+
+| Fichero | Permisos encontrados | Esperados | ¿Corregido? |
+| --- | --- | --- | --- |
+| /home/jsanchez | drwxr-x--- | 750 | No hacía falta (HOME_MODE 0750) |
+| /etc/passwd | -rw-r--r-- root root | 644 | No hacía falta |
+| /etc/shadow | -rw-r----- root shadow | 640 | No hacía falta |
+| /etc/group | -rw-r--r-- root root | 644 | No hacía falta |
+| /etc/gshadow | -rw-r----- root shadow | 640 | No hacía falta |
+| /etc/sudoers | -r--r----- root root | 440 | No hacía falta |
+
+No hay ficheros ni carpetas escribibles por cualquiera. Guardé la lista de los 15 programas SUID como línea base ([informes/suid-base.txt](informes/suid-base.txt)): si aparece uno nuevo, algo va mal. Entre ellos están los dos sudo, sudo-rs (`/usr/lib/cargo/bin/sudo`, el que se usa) y el clásico (`/usr/bin/sudo.ws`), ambos con SUID de root.
+
+![umask 0007 y permisos de los ficheros nuevos](evidencias/paso04-umask.png)
+
 ### 5. Cortafuegos y fail2ban
 ### 6. /tmp sin ejecución
 ### 7. Auditoría y actualizaciones
