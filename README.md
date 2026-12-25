@@ -100,6 +100,31 @@ No hay ficheros ni carpetas escribibles por cualquiera. Guardé la lista de los 
 ![umask 0007 y permisos de los ficheros nuevos](evidencias/paso04-umask.png)
 
 ### 5. Cortafuegos y fail2ban
+
+ufw rechaza todo lo que entra salvo SSH en el 2244/tcp. fail2ban vigila el registro de SSH (el journal) y, con 3 fallos en 10 minutos, bloquea la IP durante una hora con una regla de ufw.
+
+```ini
+[DEFAULT]
+bantime  = 1h
+findtime = 10m
+maxretry = 3
+banaction = ufw
+
+[sshd]
+enabled = true
+port    = 2244
+```
+
+Prueba de fuerza bruta: intenté entrar tres veces por SSH con un usuario que no existe, `intruso`. fail2ban contó los tres fallos y bloqueó la IP de origen con una regla `REJECT` en la primera posición de ufw, por encima de la regla que permite el 2244. Durante el bloqueo tampoco podía entrar yo con mi clave, porque con NAT todo el tráfico llega desde la misma IP (`10.0.2.2`). Se desbloquea con `sudo fail2ban-client set sshd unbanip 10.0.2.2`.
+
+![Cortafuegos activo: solo el 2244 permitido](evidencias/paso05-ufw.png)
+
+![Detección en directo de los intentos con un usuario inexistente](evidencias/paso05-deteccion.png)
+
+![fail2ban bloquea 10.0.2.2](evidencias/paso05-baneado.png)
+
+![La regla de bloqueo en la posición 1 de ufw](evidencias/paso05-regla-ufw.png)
+
 ### 6. /tmp sin ejecución
 ### 7. Auditoría y actualizaciones
 ### 8. Automatización con hardening.sh

@@ -41,3 +41,16 @@
 - Riesgo que mitiga: que cualquier usuario del sistema pueda leer los ficheros nuevos de otro.
 - Cómo se comprueba: umask en una sesión nueva → 0007; un fichero nuevo sale -rw-rw----.
 - Contrapartida: si alguna vez hay que compartir ficheros entre usuarios, habrá que dar los permisos a mano con chmod o con un grupo común.
+
+
+## Sin ignoreip en el laboratorio (paso 5)
+- Qué: no uso ignoreip en /etc/fail2ban/jail.local.
+- Por qué no lo aplico: con NAT, todo mi tráfico llega desde 10.0.2.2; excluir esa IP anularía la prueba de fuerza bruta.
+- En un servidor real: ignoreip = 127.0.0.1/8 ::1 y la IP fija desde la que administro, para no bloquearme a mí mismo.
+- Contrapartida: en el laboratorio, un bloqueo me deja fuera también a mí; salgo por la consola de VirtualBox.
+
+## Cortafuegos con política deny incoming (paso 5)
+- Qué: ufw default deny incoming, allow outgoing, y solo 2244/tcp permitido.
+- Riesgo que mitiga: que cualquier servicio que se instale o se abra por error quede expuesto.
+- Cómo se comprueba: sudo ufw status verbose → deny (incoming) y solo las reglas del 2244.
+- Contrapartida: cada servicio nuevo necesita su regla. La salida sigue abierta; la cierro en el paso 10.
