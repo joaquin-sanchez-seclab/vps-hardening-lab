@@ -1,0 +1,37 @@
+# Decisiones de seguridad
+
+## Contraseñas fuera de SSH (paso 3)
+- Qué: PasswordAuthentication no y KbdInteractiveAuthentication no en /etc/ssh/sshd_config.d/01-hardening.conf
+- Riesgo que mitiga: fuerza bruta y contraseñas robadas o reutilizadas.
+- Cómo se comprueba: ssh -p 2223 -o PubkeyAuthentication=no jsanchez@127.0.0.1 → Permission denied (publickey)
+- Contrapartida: si pierdo la clave privada, solo puedo entrar por la consola. Guardo su passphrase en el gestor de contraseñas.
+
+## SSH en el puerto 2244 (paso 3)
+- Qué: Port 2244 en /etc/ssh/sshd_config.d/01-hardening.conf
+- Riesgo que mitiga: el ruido de los robots que prueban el puerto 22. No frena a quien escanea todos los puertos.
+- Cómo se comprueba: sudo ss -tlnp muestra el 2244 escuchando y no el 22.
+- Contrapartida: hay que indicar el puerto al conectar, y no sustituye a las claves.
+
+## Caducidad de contraseñas a 90 días (paso 3)
+- Qué: chage -m 1 -M 90 -W 14 jsanchez
+- Riesgo que mitiga: que una contraseña robada siga sirviendo para siempre.
+- Cómo se comprueba: sudo chage -l jsanchez → Password expires: Mar 23, 2027
+- Contrapartida: el NIST desaconseja obligar a cambiarlas periódicamente sin indicios de robo, porque la gente pone variantes predecibles (Verano2026!, Otoño2026!). Lo mantengo porque genero cada contraseña nueva con el gestor, que la hace aleatoria, y así evito ese problema.
+
+## Longitud mínima sin complejidad obligatoria (paso 3)
+- Qué: minlen = 12 y maxrepeat = 3 en /etc/security/pwquality.conf; dcredit, ucredit, lcredit y ocredit en 0.
+- Riesgo que mitiga: contraseñas cortas y fáciles de adivinar.
+- Cómo se comprueba: passwd rechaza abc123 con "shorter than 12 characters".
+- Contrapartida: no obligo a usar símbolos ni mayúsculas. El NIST recomienda longitud antes que complejidad, porque esas reglas llevan a contraseñas como Password1!.
+
+## Cuenta nominal en lugar de genérica (paso 1)
+- Qué: usuario personal jsanchez, solo en el grupo sudo; borrado el usuario del instalador.
+- Riesgo que mitiga: acciones sin dueño claro en los registros, y grupos con privilegios innecesarios.
+- Cómo se comprueba: groups jsanchez → jsanchez : jsanchez sudo
+- Contrapartida: ninguna. En un equipo con varios administradores, una cuenta por persona.
+
+## Sin audio, USB ni disquete en la VM (paso 1)
+- Qué: dispositivos desactivados en la configuración de VirtualBox; ratón PS/2 para poder quitar el USB.
+- Riesgo que mitiga: menos código del hipervisor expuesto a la VM (mínima funcionalidad).
+- Cómo se comprueba: en los Detalles de VirtualBox, Audio y USB salen Inhabilitado.
+- Contrapartida: ninguna; un servidor no los usa.

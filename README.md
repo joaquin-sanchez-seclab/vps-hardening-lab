@@ -51,6 +51,35 @@ Auditoría con Lynis 3.1.6 sobre la instalación recién actualizada, antes de t
 ![Resumen de Lynis antes de endurecer](evidencias/paso02-lynis-antes.png)
 
 ### 3. SSH solo con clave
+
+Configuración en `/etc/ssh/sshd_config.d/01-hardening.conf`. Empieza por `01-` para leerse antes que el `50-cloud-init.conf` del instalador, que dice `PasswordAuthentication yes`: en SSH gana el primer valor que se lee.
+
+```ini
+Port 2244
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+MaxAuthTries 3
+LoginGraceTime 30
+X11Forwarding no
+AllowUsers jsanchez
+```
+
+Una contraseña se puede adivinar o robar. Una clave ed25519 no se puede adivinar y la privada nunca sale de mi PC, así que el servidor solo acepta claves. Las contraseñas locales, que sigue pidiendo sudo, deben tener al menos 12 caracteres (pam_pwquality) y caducan a los 90 días (chage).
+
+Cómo lo comprobé:
+
+- `sshd -T` muestra `passwordauthentication no` aunque el fichero del instalador diga `yes`.
+- Forzar la entrada con contraseña da `Permission denied (publickey)`.
+- `passwd` rechaza una contraseña de 6 caracteres.
+
+![Configuración efectiva de SSH: el 01- gana al 50-](evidencias/paso03-sshd-T.png)
+
+![Entrada con contraseña rechazada](evidencias/paso03-password-denegada.png)
+
+![pwquality rechaza una contraseña corta](evidencias/paso03-pwquality.png)
+
 ### 4. umask y permisos
 ### 5. Cortafuegos y fail2ban
 ### 6. /tmp sin ejecución
