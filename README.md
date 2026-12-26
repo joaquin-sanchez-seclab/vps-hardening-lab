@@ -125,7 +125,27 @@ Prueba de fuerza bruta: intenté entrar tres veces por SSH con un usuario que no
 
 ![La regla de bloqueo en la posición 1 de ufw](evidencias/paso05-regla-ufw.png)
 
-### 6. /tmp sin ejecución
+### 6. /tmp y /dev/shm sin ejecución
+
+Son las únicas carpetas donde cualquier usuario puede escribir, y el malware las usa para descargar y lanzar sus programas. En Ubuntu 26.04.1, `/tmp` ya viene montado en la RAM (`tmpfs`) con `nosuid` y `nodev`, pero sin `noexec`.
+
+- `/tmp`: un drop-in de systemd, `/etc/systemd/system/tmp.mount.d/override.conf`, que añade `noexec` y limita el tamaño a 512 MB (por defecto, la mitad de la RAM):
+
+```ini
+[Mount]
+Options=mode=1777,strictatime,nosuid,nodev,noexec,size=512M,nr_inodes=1m,x-systemd.graceful-option=usrquota
+```
+
+- `/dev/shm`: una línea en `/etc/fstab`, revisada con `findmnt --verify` antes de reiniciar:
+
+```text
+tmpfs  /dev/shm  tmpfs  defaults,nosuid,nodev,noexec  0  0
+```
+
+Cómo lo comprobé: `findmnt` muestra `noexec` en los dos montajes. Un programa copiado a `/tmp` da `Permission denied`, aunque tenga permiso de ejecución. Pero `bash /tmp/s.sh` sí funciona, porque se ejecuta bash, que está en `/usr/bin`, y solo lee el fichero: `noexec` frena al malware sencillo, no a quien conoce el truco. Por eso es una capa más, no una solución completa.
+
+![noexec bloquea la ejecución, pero bash puede leer el script](evidencias/paso06-noexec.png)
+
 ### 7. Auditoría y actualizaciones
 ### 8. Automatización con hardening.sh
 ### 9. Medición final
