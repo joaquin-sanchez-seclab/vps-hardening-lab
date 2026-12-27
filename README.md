@@ -22,10 +22,10 @@ Endurecimiento de un Ubuntu Server 26.04.1 tipo VPS, automatizado con Bash y clo
 
 ## Cómo reproducirlo
 
-1. Instala Ubuntu Server 26.04.1 en una máquina nueva.
-2. Copia tu clave pública a ~/.ssh/authorized_keys.
-3. Ejecuta: sudo ./hardening.sh tu_usuario
-4. Reinicia y entra por el puerto 2244.
+1. Instala Ubuntu Server 26.04.1 en una máquina nueva, con OpenSSH.
+2. Copia tu clave pública a `~/.ssh/authorized_keys` de tu usuario.
+3. Copia `hardening.sh` al servidor y ejecuta: `sudo bash hardening.sh tu_usuario`
+4. Reinicia con `sudo reboot` y entra por el puerto 2244.
 
 ## Qué hace, paso a paso
 
@@ -169,6 +169,22 @@ Actualizaciones: unattended-upgrades ya venía activo en Ubuntu Server 26.04.1
 del repositorio -security. No reinicia solo: hay que revisar /run/reboot-required.
 
 ### 8. Automatización con hardening.sh
+
+`hardening.sh` aplica los pasos 3 a 7 de una vez sobre un Ubuntu recién instalado.
+Tiene tres zonas: preparación (`set -euo pipefail`, variables y las funciones
+`log`, `copia` y `fijar`), comprobaciones (para sin tocar nada si no se ejecuta
+como root, si el usuario no existe o si no tiene clave pública, para no dejarme
+fuera) y trabajo (bloques 1 a 7, en el orden de la guía).
+
+Es idempotente: se puede ejecutar varias veces sin duplicar nada. Los ficheros
+completos se reescriben con heredocs, y las líneas sueltas se cambian si existen
+o se añaden si no (función `fijar`). Lo comprobé ejecutándolo dos veces seguidas
+y contando las líneas con `grep -c`.
+
+Lo escribí por etapas pasando `bash -n` y ShellCheck en cada una.
+
+![Segunda ejecución sin duplicados](evidencias/paso08-idempotente.png)
+
 ### 9. Medición final
 ### 10. Principios de zero trust
 
