@@ -60,3 +60,10 @@
 - Riesgo que mitiga: malware que se descarga y se ejecuta desde carpetas escribibles por todos; llenar la RAM escribiendo en /tmp.
 - Cómo se comprueba: findmnt /tmp y findmnt /dev/shm muestran noexec; df -h /tmp → 512M.
 - Contrapartida: no impide bash /tmp/script.sh. /tmp se vacía al reiniciar, y algún instalador que ejecute desde /tmp puede fallar: se arregla con sudo mount -o remount,exec /tmp mientras dura la instalación.
+
+## Solo parches de seguridad automáticos (paso 7)
+- Qué: unattended-upgrades instala cada día solo lo del repositorio -security; el resto lo actualizo a mano
+- Riesgo que mitiga: vulnerabilidades conocidas sin parchear
+- Cómo se comprueba: 20auto-upgrades con los dos valores a "1"; el dry-run bloquea resolute-updates (pin -32768)
+- Contrapartida: las mejoras que no son de seguridad no llegan solas, y el servidor no reinicia solo aunque un parche del núcleo lo necesite
+- Sintaxis: -w: «uso la sintaxis clásica por legibilidad, aunque la moderna (-a always,exit -F path=) es más eficiente».

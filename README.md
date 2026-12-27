@@ -147,6 +147,27 @@ Cómo lo comprobé: `findmnt` muestra `noexec` en los dos montajes. Un programa 
 ![noexec bloquea la ejecución, pero bash puede leer el script](evidencias/paso06-noexec.png)
 
 ### 7. Auditoría y actualizaciones
+
+auditd vigila estos ficheros, agrupados por etiqueta:
+- `identidad`: /etc/passwd, /etc/shadow, /etc/group y /etc/gshadow
+- `sudoers`: /etc/sudoers y /etc/sudoers.d/
+- `ssh`: /etc/ssh/sshd_config y /etc/ssh/sshd_config.d/
+
+Solo registra escritura y cambios de atributos (`-p wa`). Leer /etc/passwd es algo
+que hace el sistema cientos de veces por minuto, y registrarlo llenaría el log de ruido.
+
+El `auid` es el usuario que inició la sesión, y no cambia aunque use sudo:
+el registro dice quién fue de verdad, no solo "root".
+
+Cómo lo comprobé: creé y borré un usuario de prueba, y `ausearch -k identidad -i`
+muestra `auid=jsanchez`, `uid=root` y `comm=useradd`.
+
+![auditd registra quién creó el usuario aunque usara sudo](evidencias/paso07-ausearch.png)
+
+Actualizaciones: unattended-upgrades ya venía activo en Ubuntu Server 26.04.1
+(`20auto-upgrades` con los dos valores a "1"). Instala cada día solo los parches
+del repositorio -security. No reinicia solo: hay que revisar /run/reboot-required.
+
 ### 8. Automatización con hardening.sh
 ### 9. Medición final
 ### 10. Principios de zero trust
