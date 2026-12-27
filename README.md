@@ -127,7 +127,7 @@ Prueba de fuerza bruta: intenté entrar tres veces por SSH con un usuario que no
 
 ### 6. /tmp y /dev/shm sin ejecución
 
-Son las únicas carpetas donde cualquier usuario puede escribir, y el malware las usa para descargar y lanzar sus programas. En Ubuntu 26.04.1, `/tmp` ya viene montado en la RAM (`tmpfs`) con `nosuid` y `nodev`, pero sin `noexec`.
+Son carpetas donde cualquier usuario puede escribir, y el malware las usa para descargar y lanzar sus programas. En Ubuntu 26.04.1, `/tmp` ya viene montado en la RAM (`tmpfs`) con `nosuid` y `nodev`, pero sin `noexec`.
 
 - `/tmp`: un drop-in de systemd, `/etc/systemd/system/tmp.mount.d/override.conf`, que añade `noexec` y limita el tamaño a 512 MB (por defecto, la mitad de la RAM):
 

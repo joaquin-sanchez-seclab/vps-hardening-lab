@@ -56,7 +56,7 @@
 - Contrapartida: cada servicio nuevo necesita su regla. La salida sigue abierta; la cierro en el paso 10.
 
 ## /tmp en RAM de 512 MB y sin ejecución (paso 6)
-- Drop-in de tmp.mount con noexec y size=512M; /dev/shm con noexec en /etc/fstab.
+- Qué: drop-in de tmp.mount con noexec y size=512M; /dev/shm con noexec en /etc/fstab.
 - Riesgo que mitiga: malware que se descarga y se ejecuta desde carpetas escribibles por todos; llenar la RAM escribiendo en /tmp.
 - Cómo se comprueba: findmnt /tmp y findmnt /dev/shm muestran noexec; df -h /tmp → 512M.
 - Contrapartida: no impide bash /tmp/script.sh. /tmp se vacía al reiniciar, y algún instalador que ejecute desde /tmp puede fallar: se arregla con sudo mount -o remount,exec /tmp mientras dura la instalación.
