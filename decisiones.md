@@ -67,3 +67,21 @@
 - Cómo se comprueba: 20auto-upgrades con los dos valores a "1"; el dry-run bloquea resolute-updates (pin -32768)
 - Contrapartida: las mejoras que no son de seguridad no llegan solas, y el servidor no reinicia solo aunque un parche del núcleo lo necesite
 - Sintaxis: -w: «uso la sintaxis clásica por legibilidad, aunque la moderna (-a always,exit -F path=) es más eficiente».
+
+## [FILE-6310] /var y /home en particiones propias (no aplicada)
+- Qué: separar /var y /home en particiones o volúmenes LVM propios.
+- Riesgo que mitiga: que /var (con los registros) o /home se llenen y paren todo el sistema, o que un atacante llene el disco para que dejen de guardarse registros.
+- Por qué no lo aplico: exige reparticionar, es decir, reinstalar o mover datos con la máquina parada. En la instalación dejé todo el LVM en /. En el laboratorio el riesgo es bajo, y /tmp ya está separado y limitado a 512 MB.
+- En un servidor real: decidirlo al instalar, con volúmenes LVM propios para /var, /var/log y /home.
+
+## [BOOT-5122] Contraseña en GRUB (no aplicada)
+- Qué: proteger con contraseña el menú de arranque.
+- Riesgo que mitiga: que alguien con acceso a la consola arranque en modo de recuperación y entre como root sin contraseña.
+- Por qué no lo aplico: en un VPS, la consola solo la tiene el proveedor, y quien entrara en mi cuenta de su panel. En el laboratorio, quien tiene la consola de VirtualBox ya controla el PC entero. Además, complica arreglar un fallo de arranque.
+- En un servidor real: sí en máquinas físicas en un CPD compartido o en una oficina, junto con contraseña en la BIOS/UEFI.
+
+## [HRDN-7230] Escáner de malware (aplazada)
+- Qué: un escáner que revise el sistema de forma periódica. Lynis propone rkhunter, chkrootkit, OSSEC o Wazuh.
+- Riesgo que mitiga: que un programa malicioso o un rootkit pase desapercibido.
+- Por qué no lo aplico ahora: lo cubrirá el proyecto de Wazuh, que añade detección de rootkits, integridad de ficheros (también la FINT-4350) y alertas centralizadas. Instalar ahora otra herramienta sería duplicar trabajo.
+- Plan: proyecto de Wazuh, con el agente en este servidor.

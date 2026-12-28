@@ -4,12 +4,22 @@ Endurecimiento de un Ubuntu Server 26.04.1 tipo VPS, automatizado con Bash y clo
 
 ## Resultado
 
+Medido con Lynis 3.1.6 antes de endurecer y después de aplicar solo `hardening.sh`
+sobre una instalación limpia.
+
 | Medida | Antes | Después |
 | --- | --- | --- |
-| Hardening index de Lynis | 58 | (paso 9) |
-| Sugerencias de Lynis | 46 | (paso 9) |
+| Hardening index de Lynis | 58 | **68** |
+| Sugerencias de Lynis | 46 | 35 |
+| Avisos (warnings) de Lynis | 1 | 1 |
+| Cortafuegos | No | ufw: solo entra el 2244 |
+| Detección de intrusos | No | fail2ban y auditd |
 | Entrar por SSH con contraseña | Permitido | Rechazado |
-| Puertos abiertos | 22 | 2244, con cortafuegos y fail2ban |
+| Puertos abiertos | 22 | 2244 |
+
+El aviso que quedaba era PKGS-7392: un parche de seguridad de `sudo` publicado
+después de ejecutar el script. Lo instaló unattended-upgrades y, al volver a
+medir, Lynis dio 0 avisos y un índice de 73.
 
 ## Entorno del laboratorio
 
@@ -186,6 +196,24 @@ Lo escribí por etapas pasando `bash -n` y ShellCheck en cada una.
 ![Segunda ejecución sin duplicados](evidencias/paso08-idempotente.png)
 
 ### 9. Medición final
+
+Para probar el script de verdad, restauré la instantánea `limpia` (un Ubuntu
+recién instalado, sin endurecer), instalé mi clave pública y ejecuté solo
+`hardening.sh`. Tras reiniciar, SSH respondía únicamente por el 2244, y el 22
+ya no contestaba.
+
+Lynis pasó de 58 a 68, con la misma versión (3.1.6) en las dos mediciones.
+Quedaba un aviso, PKGS-7392: un parche de seguridad del `sudo` clásico
+(sudo.ws, que la 26.04.1 mantiene instalado junto a sudo-rs), publicado después
+de ejecutar el script. Lancé unattended-upgrades a mano, lo instaló, comprobé
+que el sudo activo seguía siendo sudo-rs, y al volver a medir Lynis dio
+0 avisos y un índice de 73.
+
+![Lynis después del script: 68](evidencias/paso09-lynis-despues.png)
+![El puerto 22 ya no responde](evidencias/paso09-puerto22-cerrado.png)
+![unattended-upgrades instala el parche de sudo](evidencias/paso09-unattended-sudo.png)
+![Tras el parche: 0 avisos y 73](evidencias/paso09-sin-warnings.png)
+
 ### 10. Principios de zero trust
 
 ## Decisiones y contrapartidas
