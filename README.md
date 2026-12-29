@@ -129,7 +129,7 @@ Revisé los permisos de lo que ya existía:
 | /etc/gshadow | -rw-r----- root shadow | 640 | No hacía falta |
 | /etc/sudoers | -r--r----- root root | 440 | No hacía falta |
 
-No hay ficheros ni carpetas escribibles por cualquiera. Guardé la lista de los 15 programas SUID como línea base ([informes/suid-base.txt](informes/suid-base.txt)): si aparece uno nuevo, algo va mal. Entre ellos están los dos sudo, sudo-rs (`/usr/lib/cargo/bin/sudo`, el que se usa) y el clásico (`/usr/bin/sudo.ws`), ambos con SUID de root.
+Fuera de las carpetas temporales, como `/tmp`, no hay ficheros ni carpetas escribibles por cualquiera. Guardé la lista de los 15 programas SUID como línea base ([informes/suid-base.txt](informes/suid-base.txt)): si aparece uno nuevo, algo va mal. Entre ellos están los dos sudo, sudo-rs (`/usr/lib/cargo/bin/sudo`, el que se usa) y el clásico (`/usr/bin/sudo.ws`), ambos con SUID de root.
 
 ![umask 0007 y permisos de los ficheros nuevos](evidencias/paso04-umask.png)
 
