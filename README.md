@@ -249,7 +249,8 @@ Ver [decisiones.md](decisiones.md).
 
 ## Gobierno, riesgo y cumplimiento
 
-Ver la carpeta [grc](grc/).
+Sistema de categoría BÁSICA según el ENS. Riesgos, relación con las normas
+(ENS e ISO 27001) y brechas en [grc.md](grc.md). Mapeo orientativo, no auditado.
 
 ## Lo que aprendí
 
