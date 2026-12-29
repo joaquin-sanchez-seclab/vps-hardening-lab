@@ -35,6 +35,15 @@ medir, Lynis dio 0 avisos y un índice de 73.
 | Actualizaciones automáticas | Vulnerabilidades conocidas | Instaló un parche de `sudo` |
 | sudo sin caché y sesiones de 15 min | Sesiones abandonadas | Dos `sudo` seguidos piden contraseña |
 
+## Entorno del laboratorio
+
+| Componente | Versión |
+| --- | --- |
+| Anfitrión | Windows 11 Pro 26H2 (compilación 26300.10251) |
+| VirtualBox | 7.2.20 r175154 |
+| Ubuntu Server | 26.04.1 LTS, ISO verificada con SHA256 |
+| Cliente SSH | OpenSSH_for_Windows 9.5p2, LibreSSL 3.8.2 |
+
 ## Cómo reproducirlo
 
 1. Instala Ubuntu Server 26.04.1 en una máquina nueva, con OpenSSH.
