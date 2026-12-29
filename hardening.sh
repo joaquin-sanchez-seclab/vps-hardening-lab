@@ -63,7 +63,11 @@ log "Política de contraseñas"
 copia /etc/security/pwquality.conf
 sed -i -E 's/^#? *minlen *=.*/minlen = 12/' /etc/security/pwquality.conf
 sed -i -E 's/^#? *maxrepeat *=.*/maxrepeat = 3/' /etc/security/pwquality.conf
-chage -m 1 -M 90 -W 14 "$USUARIO"
+if [[ "$(passwd -S "$USUARIO" | awk '{print $2}')" == "P" ]]; then
+  chage -m 1 -M 90 -W 14 "$USUARIO"
+else
+  log "$USUARIO no tiene contraseña: no se aplica caducidad"
+fi
 
 # --- 4. umask y permisos (paso 4) ---
 log "umask, homes y valores por defecto"
@@ -128,6 +132,23 @@ cat > /etc/apt/apt.conf.d/20auto-upgrades <<'EOF'
 APT::Periodic::Update-Package-Lists "1";
 APT::Periodic::Unattended-Upgrade "1";
 EOF
+
+# --- 8. Zero trust (paso 10) ---
+log "sudo y sesiones"
+tmp=$(mktemp)
+cat > "$tmp" <<'EOF'
+Defaults timestamp_timeout=0
+Defaults use_pty
+EOF
+visudo -c -f "$tmp"
+install -m 440 -o root -g root "$tmp" /etc/sudoers.d/zero-trust
+rm -f "$tmp"
+cat > /etc/profile.d/tmout.sh <<'EOF'
+TMOUT=900
+readonly TMOUT
+export TMOUT
+EOF
+chmod 644 /etc/profile.d/tmout.sh
 
 log "Terminado. Reinicia con: sudo reboot"
 log "Después, entra por el puerto $PUERTO_SSH (en el laboratorio: ssh -p 2223 $USUARIO@127.0.0.1)"
