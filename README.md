@@ -226,6 +226,23 @@ que el sudo activo seguía siendo sudo-rs, y al volver a medir Lynis dio
 
 ### 10. Principios de zero trust
 
+| Regla | Cómo la aplico |
+| --- | --- |
+| Nunca confíes, verifica siempre | SSH solo con clave; `sudo` pide la contraseña en cada uso; la hora llega autenticada con NTS |
+| Mínimo privilegio | root bloqueado, `AllowUsers`, umask 027 y solo el puerto 2244 abierto |
+| Asume que ya te han entrado | `/tmp` sin ejecución, auditd, registro de `sudo` y sesiones que caducan a los 15 minutos |
+
+Aplico principios de zero trust, no una arquitectura zero trust completa.
+El tráfico de salida sigue abierto a propósito: lo cerraré al montar Wazuh.
+
+`hardening.sh` incluye estas medidas en el bloque 8. Las añadí después de la
+medición del paso 9, así que el 68 de Lynis corresponde a la versión anterior.
+
+![sudo pide la contraseña siempre y lo registra](evidencias/paso10-sudo-log.png)
+![La sesión caduca y no se puede desactivar](evidencias/paso10-tmout.png)
+![La hora, autenticada con NTS](evidencias/paso10-hora-nts.png)
+![El script aplica el bloque 8](evidencias/paso10-script.png)
+
 ## Decisiones y contrapartidas
 
 Ver [decisiones.md](decisiones.md).

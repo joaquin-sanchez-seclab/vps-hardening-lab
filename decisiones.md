@@ -91,5 +91,22 @@
 - Riesgo que mitiga: tener una contraseña, o su hash, en un fichero público de GitHub; y que alguien la adivine.
 - Cómo se comprueba: cloud-init schema da "Valid schema"; el fichero solo lleva la clave pública, el commit y el hash del script.
 - Contrapartida: quien robe la clave privada y su passphrase es root sin más barreras. La protección descansa en esa clave.
-- Pendiente: hardening.sh pone caducidad de 90 días a la contraseña. En un usuario sin contraseña, al caducar, el servidor puede pedir cambiarla y no dejar entrar. Hay que corregirlo antes de usarlo en la nube.
+- Corregido en el paso 10: la caducidad de 90 días podía dejar fuera a un usuario sin contraseña. Ahora hardening.sh solo la aplica si el usuario tiene contraseña (passwd -S).
 
+## sudo sin caché y sesiones de 15 minutos (paso 10)
+- Qué: timestamp_timeout=0 en /etc/sudoers.d/zero-trust y TMOUT=900 (readonly) en /etc/profile.d/tmout.sh.
+- Riesgo que mitiga: que alguien use una sesión abandonada, o sea root sin escribir la contraseña.
+- Cómo se comprueba: dos sudo whoami seguidos piden la contraseña; TMOUT=0 da "readonly variable".
+- Contrapartida: es más incómodo. TMOUT no cuenta mientras hay un programa abierto, como nano. En el servidor de cloud-init, sudo no pide contraseña por el NOPASSWD.
+
+## Salida abierta hasta montar Wazuh (paso 10)
+- Qué: ufw deja salir todo el tráfico.
+- Riesgo: que un intruso descargue herramientas o saque datos.
+- Por qué no lo aplico: el agente de Wazuh necesitará salir por el 1514 y el 1515, y tendría que rehacer las reglas.
+- Plan: cerrar la salida en el proyecto de Wazuh.
+
+## Doble factor en SSH (no aplicada)
+- Qué: pedir un código del móvil además de la clave.
+- Riesgo que mitiga: que roben la clave y su passphrase.
+- Por qué no lo aplico: el secreto es de cada usuario y no se puede automatizar en el script. Un error puede dejarme fuera.
+- En un servidor real: sí, sobre todo si está expuesto a internet.
