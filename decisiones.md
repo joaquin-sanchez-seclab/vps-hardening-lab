@@ -110,3 +110,4 @@
 - Riesgo que mitiga: que roben la clave y su passphrase.
 - Por qué no lo aplico: el secreto es de cada usuario y no se puede automatizar en el script. Un error puede dejarme fuera.
 - En un servidor real: sí, sobre todo si está expuesto a internet.
+La salida sigue abierta; la cerraré al montar Wazuh.
