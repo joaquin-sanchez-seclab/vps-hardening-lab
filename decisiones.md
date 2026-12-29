@@ -85,3 +85,11 @@
 - Riesgo que mitiga: que un programa malicioso o un rootkit pase desapercibido.
 - Por qué no lo aplico ahora: lo cubrirá el proyecto de Wazuh, que añade detección de rootkits, integridad de ficheros (también la FINT-4350) y alertas centralizadas. Instalar ahora otra herramienta sería duplicar trabajo.
 - Plan: proyecto de Wazuh, con el agente en este servidor.
+
+## NOPASSWD en cloud-init (extra)
+- Qué: en user-data.yaml, el usuario se crea sin contraseña (lock_passwd: true) y con sudo NOPASSWD.
+- Riesgo que mitiga: tener una contraseña, o su hash, en un fichero público de GitHub; y que alguien la adivine.
+- Cómo se comprueba: cloud-init schema da "Valid schema"; el fichero solo lleva la clave pública, el commit y el hash del script.
+- Contrapartida: quien robe la clave privada y su passphrase es root sin más barreras. La protección descansa en esa clave.
+- Pendiente: hardening.sh pone caducidad de 90 días a la contraseña. En un usuario sin contraseña, al caducar, el servidor puede pedir cambiarla y no dejar entrar. Hay que corregirlo antes de usarlo en la nube.
+

@@ -1,0 +1,15 @@
+#cloud-config
+hostname: vps-lab
+users:
+  - name: jsanchez
+    groups: [sudo]
+    shell: /bin/bash
+    lock_passwd: true
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFZYsEBg9b9mBOuF4iTP1W67eIF8kNGJSHfQDS74FC+V vps-lab
+runcmd:
+  - curl -fsSL -o /root/hardening.sh https://raw.githubusercontent.com/joaquin-sanchez-seclab/vps-hardening-lab/4db51d0ee87c1878f991689603cd2106e0bbdb90/hardening.sh
+  - echo "21d061d84c6068d4e1653284f77e45f009769039c4b8c8b2f9660026d90fa5ec  /root/hardening.sh" | sha256sum -c - && bash /root/hardening.sh jsanchez
+power_state:
+  mode: reboot

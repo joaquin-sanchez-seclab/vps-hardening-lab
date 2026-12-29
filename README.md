@@ -37,6 +37,16 @@ medir, Lynis dio 0 avisos y un índice de 73.
 3. Copia `hardening.sh` al servidor y ejecuta: `sudo bash hardening.sh tu_usuario`
 4. Reinicia con `sudo reboot` y entra por el puerto 2244.
 
+### En la nube, con cloud-init
+
+Pega [user-data.yaml](user-data.yaml) en el campo *user data* al crear el servidor,
+con tu usuario y tu clave pública. En el primer arranque crea el usuario, descarga
+`hardening.sh` de un commit concreto, comprueba su SHA256 y solo lo ejecuta si coincide.
+
+Validado con `cloud-init schema`; no lo he desplegado todavía en un proveedor real.
+
+![user-data.yaml validado](evidencias/extra-cloud-init-valido.png)
+
 ## Qué hace, paso a paso
 
 ### 1. Instalación verificada
