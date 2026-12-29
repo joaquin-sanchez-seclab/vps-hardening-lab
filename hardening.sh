@@ -39,7 +39,7 @@ apt-get update -q
 apt-get full-upgrade -y -q
 apt-get install -y -q lynis libpam-pwquality ufw fail2ban auditd unattended-upgrades
 
-# --- 2. SSH (paso 3) --
+# --- 2. SSH (paso 3) ---
 log "Configurando SSH en el puerto $PUERTO_SSH"
 cat > /etc/ssh/sshd_config.d/01-hardening.conf <<EOF
 Port $PUERTO_SSH
@@ -108,8 +108,8 @@ copia /etc/fstab
 if ! grep -qE '^tmpfs[[:space:]]+/dev/shm[[:space:]]' /etc/fstab; then
   echo 'tmpfs  /dev/shm  tmpfs  defaults,nosuid,nodev,noexec  0  0' >> /etc/fstab
 fi
-findmnt --verify || log "AVISO: revisa /etc/fstab antes de reiniciar"
 systemctl daemon-reload
+findmnt --verify || log "AVISO: revisa /etc/fstab antes de reiniciar"
 
 # --- 7. auditd y actualizaciones (paso 7) ---
 log "auditd y actualizaciones automáticas"
