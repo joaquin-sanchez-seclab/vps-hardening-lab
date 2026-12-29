@@ -1,6 +1,6 @@
 # vps-hardening-lab
 
-Endurecimiento de un Ubuntu Server 26.04.1 tipo VPS, automatizado con Bash y cloud-init, con principios de zero trust y un mapeo orientativo al ENS, ISO/IEC 27001 y NIS2.
+Simulación de un VPS en VirtualBox: un Ubuntu Server 26.04.1 endurecido paso a paso, medido con Lynis antes y después, y automatizado con Bash y cloud-init. Incluye principios de zero trust y un mapeo orientativo al ENS e ISO/IEC 27001.
 
 ## Resultado
 
@@ -21,14 +21,19 @@ El aviso que quedaba era PKGS-7392: un parche de seguridad de `sudo` publicado
 después de ejecutar el script. Lo instaló unattended-upgrades y, al volver a
 medir, Lynis dio 0 avisos y un índice de 73.
 
-## Entorno del laboratorio
+## Resumen: medida, ataque y prueba
 
-| Componente | Versión |
-| --- | --- |
-| Anfitrión | Windows 11 Pro 26H2 (compilación 26300.10251) |
-| VirtualBox | 7.2.20 r175154 |
-| Ubuntu Server | 26.04.1 LTS, ISO verificada con SHA256 |
-| Cliente SSH | OpenSSH_for_Windows 9.5p2, LibreSSL 3.8.2 |
+| Medida | Ataque que frena | Cómo lo comprobé |
+| --- | --- | --- |
+| SSH solo con clave, sin root | Contraseñas robadas o adivinadas | Entrar con contraseña da `Permission denied (publickey)` |
+| Contraseñas de 12 caracteres | Contraseñas débiles | `passwd` rechaza una corta |
+| umask 027 y lista de SUID | Leer ficheros ajenos y escalar a root | Permisos de un fichero nuevo y `suid-base.txt` |
+| ufw: solo entra el 2244 | Acceso a servicios no previstos | El puerto 22 no responde |
+| fail2ban | Fuerza bruta | 3 intentos fallidos y la IP queda bloqueada |
+| /tmp y /dev/shm sin ejecución | Malware en carpetas temporales | Un programa en /tmp da `Permission denied` |
+| auditd | Cambios sin rastro | `auid=jsanchez` al crear un usuario con sudo |
+| Actualizaciones automáticas | Vulnerabilidades conocidas | Instaló un parche de `sudo` |
+| sudo sin caché y sesiones de 15 min | Sesiones abandonadas | Dos `sudo` seguidos piden contraseña |
 
 ## Cómo reproducirlo
 
@@ -254,4 +259,15 @@ Sistema de categoría BÁSICA según el ENS. Riesgos, relación con las normas
 
 ## Lo que aprendí
 
+- Que un script termine con `0` no basta: hay que leer toda la salida.
+- Un script se prueba en una máquina limpia, no en la que ya está arreglada.
+- Hay que volver a medir después de cada arreglo: puede salir un parche nuevo justo después.
+- Los ficheros de `sudo` se comprueban antes de aplicarlos, porque un error te deja sin administrador.
+- Lo que se descarga se verifica siempre, aunque sea de mi propio repositorio.
+
 ## Próximos pasos
+
+- Montar Wazuh en otra VM: alertas, integridad de ficheros y registros fuera del servidor.
+- Escanear el servidor con nmap desde esa VM y cerrar el tráfico de salida.
+- Aplicar las mejoras de SSH que sugiere Lynis (SSH-7408) y los avisos legales (BANN-7126 y BANN-7130).
+- Montar /var/tmp sin ejecución y hacer copias de seguridad.
